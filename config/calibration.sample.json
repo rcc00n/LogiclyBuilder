@@ -1,0 +1,53 @@
+{
+  "single_document_mode": true,
+  "use_current_canvas": true,
+  "paste_in_place": true,
+  "paste_spawn_mode": "canvas_center",
+  "duplication_mode": "ctrl_drag",
+  "logicly_window_title": "Logicly",
+  "logicly_executable": "",
+  "template_project_path": "",
+  "grid_size": 24,
+  "canvas_bounds": [0, 0, 1280, 720],
+  "build_origin": [600, 180],
+  "part_bank": {
+    "AND": [200, 200],
+    "OR": [260, 200],
+    "NOT": [320, 200],
+    "XOR": [380, 200],
+    "INPUT": [440, 200],
+    "OUTPUT": [500, 200]
+  },
+  "pin_offsets": {
+    "AND": {
+      "in1": [-24, -12],
+      "in2": [-24, 12],
+      "out": [24, 0]
+    },
+    "OR": {
+      "in1": [-24, -12],
+      "in2": [-24, 12],
+      "out": [24, 0]
+    },
+    "NOT": {
+      "in": [-20, 0],
+      "out": [20, 0]
+    },
+    "XOR": {
+      "in1": [-24, -12],
+      "in2": [-24, 12],
+      "out": [24, 0]
+    },
+    "INPUT": {
+      "out": [20, 0]
+    },
+    "OUTPUT": {
+      "in": [-20, 0]
+    }
+  },
+  "settle_seconds": 0.15,
+  "launch_wait_seconds": 2.0,
+  "open_file_wait_seconds": 1.5,
+  "pyautogui_pause": 0.05,
+  "enable_component_labels": false
+}

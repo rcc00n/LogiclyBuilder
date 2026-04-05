@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "logicly-builder"
+version = "0.1.0"
+description = "Boolean expression compiler and Windows UI automation runner for Logicly."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{name = "OpenAI Codex"}]
+dependencies = []
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["shared", "windows_runner", "cli"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+

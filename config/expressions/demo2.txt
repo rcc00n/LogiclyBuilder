@@ -1,0 +1,2 @@
+RESULT=(IN1&IN2)|(SEL^CLK)
+

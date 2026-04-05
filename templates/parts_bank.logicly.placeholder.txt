@@ -1,0 +1,2 @@
+Place your real Logicly parts bank file on Windows and update `config/calibration.local.json` with its absolute path.
+
