@@ -80,6 +80,26 @@ That creates `.venv-windows` and installs:
 - `Pillow`
 - `pyperclip`
 
+## Windows GUI
+
+For a local Windows interface with buttons for calibration, preview, and build:
+
+```powershell
+.\scripts\run_gui.ps1
+```
+
+The GUI provides:
+
+- expression input
+- config path picker
+- optional output file picker
+- grid size
+- `Placement only`, `Dry run`, and `Resume` toggles
+- buttons for `Calibrate`, `Preview`, `Build`
+- buttons to open the artifacts folder, open the config file, load an expression file, and clear runtime state
+
+The GUI saves its last-used values to `config/gui.local.json`.
+
 ## Calibration
 
 Run calibration on Windows:

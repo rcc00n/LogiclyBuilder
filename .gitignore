@@ -11,4 +11,4 @@ build_artifacts/*.json
 build_artifacts/*.jsonl
 build_artifacts/*.png
 config/calibration.local.json
-
+config/gui.local.json
