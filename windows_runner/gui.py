@@ -32,7 +32,7 @@ class LogiclyBuilderGui(tk.Tk):
         self.config_var = tk.StringVar(value=str(PROJECT_ROOT / "config" / "calibration.local.json"))
         self.output_var = tk.StringVar()
         self.grid_size_var = tk.StringVar(value="24")
-        self.placement_only_var = tk.BooleanVar(value=True)
+        self.placement_only_var = tk.BooleanVar(value=False)
         self.dry_run_var = tk.BooleanVar(value=False)
         self.resume_var = tk.BooleanVar(value=False)
         self.status_var = tk.StringVar(value="Ready")
@@ -70,19 +70,21 @@ class LogiclyBuilderGui(tk.Tk):
 
         actions = ttk.Frame(self, padding=(12, 0, 12, 12))
         actions.grid(row=1, column=0, sticky="ew")
-        for index in range(7):
+        for index in range(8):
             actions.columnconfigure(index, weight=1)
 
-        self.calibrate_button = ttk.Button(actions, text="Calibrate", command=self._run_calibrate)
-        self.calibrate_button.grid(row=0, column=0, sticky="ew", padx=(0, 8))
+        self.quick_calibrate_button = ttk.Button(actions, text="Quick Calibrate", command=self._run_quick_calibrate)
+        self.quick_calibrate_button.grid(row=0, column=0, sticky="ew", padx=(0, 8))
+        self.advanced_calibrate_button = ttk.Button(actions, text="Advanced Calibrate", command=self._run_advanced_calibrate)
+        self.advanced_calibrate_button.grid(row=0, column=1, sticky="ew", padx=(0, 8))
         self.preview_button = ttk.Button(actions, text="Preview", command=self._run_preview)
-        self.preview_button.grid(row=0, column=1, sticky="ew", padx=(0, 8))
+        self.preview_button.grid(row=0, column=2, sticky="ew", padx=(0, 8))
         self.build_button = ttk.Button(actions, text="Build", command=self._run_build)
-        self.build_button.grid(row=0, column=2, sticky="ew", padx=(0, 8))
-        ttk.Button(actions, text="Load Expr File", command=self._load_expr_file).grid(row=0, column=3, sticky="ew", padx=(0, 8))
-        ttk.Button(actions, text="Open Artifacts", command=self._open_artifacts).grid(row=0, column=4, sticky="ew", padx=(0, 8))
-        ttk.Button(actions, text="Clear State", command=self._clear_state).grid(row=0, column=5, sticky="ew", padx=(0, 8))
-        ttk.Button(actions, text="Open Config", command=self._open_config_file).grid(row=0, column=6, sticky="ew")
+        self.build_button.grid(row=0, column=3, sticky="ew", padx=(0, 8))
+        ttk.Button(actions, text="Load Expr File", command=self._load_expr_file).grid(row=0, column=4, sticky="ew", padx=(0, 8))
+        ttk.Button(actions, text="Open Artifacts", command=self._open_artifacts).grid(row=0, column=5, sticky="ew", padx=(0, 8))
+        ttk.Button(actions, text="Clear State", command=self._clear_state).grid(row=0, column=6, sticky="ew", padx=(0, 8))
+        ttk.Button(actions, text="Open Config", command=self._open_config_file).grid(row=0, column=7, sticky="ew")
 
         log_frame = ttk.Frame(self, padding=(12, 0, 12, 12))
         log_frame.grid(row=2, column=0, sticky="nsew")
@@ -174,7 +176,13 @@ class LogiclyBuilderGui(tk.Tk):
         else:
             self._append_log("No runtime-state.json to delete\n")
 
-    def _run_calibrate(self) -> None:
+    def _run_quick_calibrate(self) -> None:
+        self._run_calibrate("quick")
+
+    def _run_advanced_calibrate(self) -> None:
+        self._run_calibrate("advanced")
+
+    def _run_calibrate(self, mode: str) -> None:
         try:
             config_path = self._config_path()
         except ValueError as exc:
@@ -187,8 +195,10 @@ class LogiclyBuilderGui(tk.Tk):
             "calibrate",
             "--config",
             config_path,
+            "--mode",
+            mode,
         ]
-        self._run_subprocess("Calibrate", args)
+        self._run_interactive_calibration(mode.title(), args)
 
     def _run_preview(self) -> None:
         expr = self._expression()
@@ -297,6 +307,34 @@ class LogiclyBuilderGui(tk.Tk):
         self.worker = threading.Thread(target=worker, daemon=True)
         self.worker.start()
 
+    def _run_interactive_calibration(self, label: str, args: list[str]) -> None:
+        if self.running:
+            messagebox.showinfo("Busy", "Another command is already running.")
+            return
+        self._save_state()
+        self._append_log(f"\n$ {' '.join(args)}\n")
+        if os.name == "nt":
+            try:
+                subprocess.Popen(
+                    args,
+                    cwd=PROJECT_ROOT,
+                    creationflags=getattr(subprocess, "CREATE_NEW_CONSOLE", 0),
+                )
+            except Exception as exc:
+                messagebox.showerror(f"{label} Calibrate", str(exc))
+                return
+            self.status_var.set(f"{label} calibrate opened in a console")
+            self._append_log(
+                f"{label} calibration opened in a new console window. Follow the prompts there, then return to the GUI.\n"
+            )
+            messagebox.showinfo(
+                f"{label} Calibrate",
+                "Calibration was opened in a separate console window.\n"
+                "Follow the prompts there, then return to the GUI when it finishes.",
+            )
+            return
+        self._run_subprocess(f"{label} Calibrate", args)
+
     def _drain_log_queue(self) -> None:
         while True:
             try:
@@ -318,7 +356,8 @@ class LogiclyBuilderGui(tk.Tk):
         self.log_text.see("end")
 
     def _set_buttons_state(self, state: str) -> None:
-        self.calibrate_button.configure(state=state)
+        self.quick_calibrate_button.configure(state=state)
+        self.advanced_calibrate_button.configure(state=state)
         self.preview_button.configure(state=state)
         self.build_button.configure(state=state)
 

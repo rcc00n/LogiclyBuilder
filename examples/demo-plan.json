@@ -1,0 +1,459 @@
+{
+  "expression": "OUT=((A&B)|!C)^D",
+  "output_name": "OUT",
+  "ast": {
+    "output_name": "OUT",
+    "expression": {
+      "type": "BinaryExpr",
+      "op": "XOR",
+      "left": {
+        "type": "BinaryExpr",
+        "op": "OR",
+        "left": {
+          "type": "BinaryExpr",
+          "op": "AND",
+          "left": {
+            "type": "Variable",
+            "name": "A"
+          },
+          "right": {
+            "type": "Variable",
+            "name": "B"
+          }
+        },
+        "right": {
+          "type": "UnaryExpr",
+          "op": "NOT",
+          "operand": {
+            "type": "Variable",
+            "name": "C"
+          }
+        }
+      },
+      "right": {
+        "type": "Variable",
+        "name": "D"
+      }
+    }
+  },
+  "netlist": {
+    "inputs": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "output_name": "OUT",
+    "output_signal": "n4",
+    "signal_depths": {
+      "A": 0,
+      "B": 0,
+      "n1": 1,
+      "C": 0,
+      "n2": 1,
+      "n3": 2,
+      "D": 0,
+      "n4": 3
+    },
+    "gates": [
+      {
+        "gate_id": "n1",
+        "gate_type": "AND",
+        "inputs": [
+          "A",
+          "B"
+        ],
+        "output": "n1",
+        "depth": 1
+      },
+      {
+        "gate_id": "n2",
+        "gate_type": "NOT",
+        "inputs": [
+          "C"
+        ],
+        "output": "n2",
+        "depth": 1
+      },
+      {
+        "gate_id": "n3",
+        "gate_type": "OR",
+        "inputs": [
+          "n1",
+          "n2"
+        ],
+        "output": "n3",
+        "depth": 2
+      },
+      {
+        "gate_id": "n4",
+        "gate_type": "XOR",
+        "inputs": [
+          "n3",
+          "D"
+        ],
+        "output": "n4",
+        "depth": 3
+      }
+    ]
+  },
+  "placements": [
+    {
+      "component_id": "INPUT:A",
+      "component_type": "INPUT",
+      "label": "A",
+      "signal_name": "A",
+      "x": 24,
+      "y": 24,
+      "layer": 0
+    },
+    {
+      "component_id": "INPUT:B",
+      "component_type": "INPUT",
+      "label": "B",
+      "signal_name": "B",
+      "x": 24,
+      "y": 96,
+      "layer": 0
+    },
+    {
+      "component_id": "INPUT:C",
+      "component_type": "INPUT",
+      "label": "C",
+      "signal_name": "C",
+      "x": 24,
+      "y": 168,
+      "layer": 0
+    },
+    {
+      "component_id": "INPUT:D",
+      "component_type": "INPUT",
+      "label": "D",
+      "signal_name": "D",
+      "x": 24,
+      "y": 240,
+      "layer": 0
+    },
+    {
+      "component_id": "GATE:n1",
+      "component_type": "AND",
+      "label": "n1",
+      "signal_name": "n1",
+      "x": 120,
+      "y": 24,
+      "layer": 1
+    },
+    {
+      "component_id": "GATE:n2",
+      "component_type": "NOT",
+      "label": "n2",
+      "signal_name": "n2",
+      "x": 120,
+      "y": 168,
+      "layer": 1
+    },
+    {
+      "component_id": "GATE:n3",
+      "component_type": "OR",
+      "label": "n3",
+      "signal_name": "n3",
+      "x": 216,
+      "y": 96,
+      "layer": 2
+    },
+    {
+      "component_id": "GATE:n4",
+      "component_type": "XOR",
+      "label": "n4",
+      "signal_name": "n4",
+      "x": 312,
+      "y": 168,
+      "layer": 3
+    },
+    {
+      "component_id": "OUTPUT:OUT",
+      "component_type": "OUTPUT",
+      "label": "OUT",
+      "signal_name": "OUT",
+      "x": 408,
+      "y": 168,
+      "layer": 4
+    }
+  ],
+  "wires": [
+    {
+      "wire_id": "A->n1:in1",
+      "source_component": "INPUT:A",
+      "source_pin": "out",
+      "target_component": "GATE:n1",
+      "target_pin": "in1",
+      "signal_name": "A",
+      "route_points": [
+        [
+          72,
+          24
+        ],
+        [
+          72,
+          24
+        ]
+      ]
+    },
+    {
+      "wire_id": "B->n1:in2",
+      "source_component": "INPUT:B",
+      "source_pin": "out",
+      "target_component": "GATE:n1",
+      "target_pin": "in2",
+      "signal_name": "B",
+      "route_points": [
+        [
+          72,
+          96
+        ],
+        [
+          72,
+          24
+        ]
+      ]
+    },
+    {
+      "wire_id": "C->n2:in",
+      "source_component": "INPUT:C",
+      "source_pin": "out",
+      "target_component": "GATE:n2",
+      "target_pin": "in",
+      "signal_name": "C",
+      "route_points": [
+        [
+          72,
+          168
+        ],
+        [
+          72,
+          168
+        ]
+      ]
+    },
+    {
+      "wire_id": "n1->n3:in1",
+      "source_component": "GATE:n1",
+      "source_pin": "out",
+      "target_component": "GATE:n3",
+      "target_pin": "in1",
+      "signal_name": "n1",
+      "route_points": [
+        [
+          168,
+          24
+        ],
+        [
+          168,
+          96
+        ]
+      ]
+    },
+    {
+      "wire_id": "n2->n3:in2",
+      "source_component": "GATE:n2",
+      "source_pin": "out",
+      "target_component": "GATE:n3",
+      "target_pin": "in2",
+      "signal_name": "n2",
+      "route_points": [
+        [
+          168,
+          168
+        ],
+        [
+          168,
+          96
+        ]
+      ]
+    },
+    {
+      "wire_id": "n3->n4:in1",
+      "source_component": "GATE:n3",
+      "source_pin": "out",
+      "target_component": "GATE:n4",
+      "target_pin": "in1",
+      "signal_name": "n3",
+      "route_points": [
+        [
+          264,
+          96
+        ],
+        [
+          264,
+          168
+        ]
+      ]
+    },
+    {
+      "wire_id": "D->n4:in2",
+      "source_component": "INPUT:D",
+      "source_pin": "out",
+      "target_component": "GATE:n4",
+      "target_pin": "in2",
+      "signal_name": "D",
+      "route_points": [
+        [
+          168,
+          240
+        ],
+        [
+          168,
+          168
+        ]
+      ]
+    },
+    {
+      "wire_id": "n4->OUT:in",
+      "source_component": "GATE:n4",
+      "source_pin": "out",
+      "target_component": "OUTPUT:OUT",
+      "target_pin": "in",
+      "signal_name": "n4",
+      "route_points": [
+        [
+          360,
+          168
+        ],
+        [
+          360,
+          168
+        ]
+      ]
+    }
+  ],
+  "truth_table": [
+    {
+      "A": 0,
+      "B": 0,
+      "C": 0,
+      "D": 0,
+      "OUT": 1
+    },
+    {
+      "A": 0,
+      "B": 0,
+      "C": 0,
+      "D": 1,
+      "OUT": 0
+    },
+    {
+      "A": 0,
+      "B": 0,
+      "C": 1,
+      "D": 0,
+      "OUT": 0
+    },
+    {
+      "A": 0,
+      "B": 0,
+      "C": 1,
+      "D": 1,
+      "OUT": 1
+    },
+    {
+      "A": 0,
+      "B": 1,
+      "C": 0,
+      "D": 0,
+      "OUT": 1
+    },
+    {
+      "A": 0,
+      "B": 1,
+      "C": 0,
+      "D": 1,
+      "OUT": 0
+    },
+    {
+      "A": 0,
+      "B": 1,
+      "C": 1,
+      "D": 0,
+      "OUT": 0
+    },
+    {
+      "A": 0,
+      "B": 1,
+      "C": 1,
+      "D": 1,
+      "OUT": 1
+    },
+    {
+      "A": 1,
+      "B": 0,
+      "C": 0,
+      "D": 0,
+      "OUT": 1
+    },
+    {
+      "A": 1,
+      "B": 0,
+      "C": 0,
+      "D": 1,
+      "OUT": 0
+    },
+    {
+      "A": 1,
+      "B": 0,
+      "C": 1,
+      "D": 0,
+      "OUT": 0
+    },
+    {
+      "A": 1,
+      "B": 0,
+      "C": 1,
+      "D": 1,
+      "OUT": 1
+    },
+    {
+      "A": 1,
+      "B": 1,
+      "C": 0,
+      "D": 0,
+      "OUT": 1
+    },
+    {
+      "A": 1,
+      "B": 1,
+      "C": 0,
+      "D": 1,
+      "OUT": 0
+    },
+    {
+      "A": 1,
+      "B": 1,
+      "C": 1,
+      "D": 0,
+      "OUT": 1
+    },
+    {
+      "A": 1,
+      "B": 1,
+      "C": 1,
+      "D": 1,
+      "OUT": 0
+    }
+  ],
+  "metadata": {
+    "variables": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "gate_count": 4,
+    "layers": 5,
+    "grid_size": 24,
+    "layout_row_spacing": 3,
+    "layout_layer_spacing": 4,
+    "layout_max_width_px": null,
+    "layout_max_height_px": null,
+    "manual_input_labels": false
+  }
+}

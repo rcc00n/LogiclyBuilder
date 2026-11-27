@@ -6,6 +6,9 @@ param(
   [Parameter(Mandatory = $true)]
   [string]$Config,
 
+  [ValidateSet("quick", "advanced")]
+  [string]$CalibrationMode = "quick",
+
   [string]$Plan,
   [string]$Output,
   [switch]$DryRun,
@@ -34,6 +37,9 @@ function Resolve-WindowsPython {
 
 $pythonExe = Resolve-WindowsPython
 $args = @("-m", "windows_runner.main", $Mode, "--config", $Config)
+if ($Mode -eq "calibrate") {
+  $args += @("--mode", $CalibrationMode)
+}
 if ($Plan) {
   $args += @("--plan", $Plan)
 }

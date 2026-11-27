@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1036" height="464" viewBox="0 0 1036 464" role="img" aria-labelledby="title desc">
+<title id="title">Compiler plan for OUT=((A&amp;B)|!C)^D</title>
+<desc id="desc">Four inputs feed AND, NOT, OR and XOR gates. The diagram is generated from the verified netlist.</desc>
+<rect width="1036" height="464" rx="14" fill="#f3f6f8"/>
+<text x="28" y="35" fill="#273d50" font-family="Arial,sans-serif" font-size="16" font-weight="700">VERIFIED COMPILER PLAN</text>
+<path d="M181 136.4H244V126.4H307" fill="none" stroke="#7391a6" stroke-width="2.3"/>
+<path d="M181 215.6H244V146.4H307" fill="none" stroke="#7391a6" stroke-width="2.3"/>
+<path d="M181 294.8H244V294.8H307" fill="none" stroke="#7391a6" stroke-width="2.3"/>
+<path d="M373 136.4H436V205.6H499" fill="none" stroke="#7391a6" stroke-width="2.3"/>
+<path d="M373 294.8H436V225.6H499" fill="none" stroke="#7391a6" stroke-width="2.3"/>
+<path d="M565 215.6H628V284.8H691" fill="none" stroke="#7391a6" stroke-width="2.3"/>
+<path d="M181 374H436V304.8H691" fill="none" stroke="#7391a6" stroke-width="2.3"/>
+<path d="M757 294.8H820V294.8H883" fill="none" stroke="#7391a6" stroke-width="2.3"/>
+<rect x="115" y="113.4" width="66" height="46" rx="9" fill="#ffffff" stroke="#7793a7" stroke-width="1.5"/>
+<text x="148" y="141.4" text-anchor="middle" fill="#273d50" font-family="Consolas,monospace" font-size="15">A</text>
+<rect x="115" y="192.6" width="66" height="46" rx="9" fill="#ffffff" stroke="#7793a7" stroke-width="1.5"/>
+<text x="148" y="220.6" text-anchor="middle" fill="#273d50" font-family="Consolas,monospace" font-size="15">B</text>
+<rect x="115" y="271.8" width="66" height="46" rx="9" fill="#ffffff" stroke="#7793a7" stroke-width="1.5"/>
+<text x="148" y="299.8" text-anchor="middle" fill="#273d50" font-family="Consolas,monospace" font-size="15">C</text>
+<rect x="115" y="351" width="66" height="46" rx="9" fill="#ffffff" stroke="#7793a7" stroke-width="1.5"/>
+<text x="148" y="379" text-anchor="middle" fill="#273d50" font-family="Consolas,monospace" font-size="15">D</text>
+<rect x="307" y="113.4" width="66" height="46" rx="9" fill="#163e51" stroke="#7793a7" stroke-width="1.5"/>
+<text x="340" y="141.4" text-anchor="middle" fill="#f5fbff" font-family="Consolas,monospace" font-size="15">AND</text>
+<text x="340" y="177.4" text-anchor="middle" fill="#627b8e" font-family="Consolas,monospace" font-size="12">n1</text>
+<rect x="307" y="271.8" width="66" height="46" rx="9" fill="#163e51" stroke="#7793a7" stroke-width="1.5"/>
+<text x="340" y="299.8" text-anchor="middle" fill="#f5fbff" font-family="Consolas,monospace" font-size="15">NOT</text>
+<text x="340" y="335.8" text-anchor="middle" fill="#627b8e" font-family="Consolas,monospace" font-size="12">n2</text>
+<rect x="499" y="192.6" width="66" height="46" rx="9" fill="#163e51" stroke="#7793a7" stroke-width="1.5"/>
+<text x="532" y="220.6" text-anchor="middle" fill="#f5fbff" font-family="Consolas,monospace" font-size="15">OR</text>
+<text x="532" y="256.6" text-anchor="middle" fill="#627b8e" font-family="Consolas,monospace" font-size="12">n3</text>
+<rect x="691" y="271.8" width="66" height="46" rx="9" fill="#163e51" stroke="#7793a7" stroke-width="1.5"/>
+<text x="724" y="299.8" text-anchor="middle" fill="#f5fbff" font-family="Consolas,monospace" font-size="15">XOR</text>
+<text x="724" y="335.8" text-anchor="middle" fill="#627b8e" font-family="Consolas,monospace" font-size="12">n4</text>
+<rect x="883" y="271.8" width="66" height="46" rx="9" fill="#ffffff" stroke="#7793a7" stroke-width="1.5"/>
+<text x="916" y="299.8" text-anchor="middle" fill="#273d50" font-family="Consolas,monospace" font-size="15">OUT</text>
+</svg>

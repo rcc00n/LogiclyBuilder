@@ -12,3 +12,16 @@ build_artifacts/*.jsonl
 build_artifacts/*.png
 config/calibration.local.json
 config/gui.local.json
+.venv-windows/
+*.egg-info/
+build_artifacts/
+builds/
+logicly/
+*.local.json
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.DS_Store
+Thumbs.db

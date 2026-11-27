@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from shared.layout import build_layout
+from shared.layout import LayoutConfig, build_layout
 from shared.serializer import build_plan_to_dict, build_plan_from_dict
 from shared.synthesize import build_plan_from_expression
 
@@ -28,3 +28,25 @@ def test_build_plan_round_trip_smoke():
     assert clone.expression == plan.expression
     assert len(clone.placements) == len(plan.placements)
     assert len(clone.wires) == len(plan.wires)
+
+
+def test_large_expression_wraps_within_bounds_without_labels():
+    expression = (
+        "OUT=(!a&!b&!c&d)|(!a&!b&c&!d)|(!a&b&!c&!d)|(!a&b&c&d)|"
+        "(a&!b&!c&d)|(a&!b&c&!d)|(a&b&!c&!d)|(a&b&c&d)"
+    )
+    layout_config = LayoutConfig(
+        grid_size=24,
+        row_spacing=3,
+        layer_spacing=4,
+        max_width_px=1489,
+        max_height_px=769,
+        manual_input_labels=False,
+    )
+    plan = build_plan_from_expression(expression, layout_config=layout_config)
+    labels = [placement for placement in plan.placements if placement.component_type == "LABEL"]
+    assert not labels
+    assert len(plan.netlist.gates) == 47
+    assert plan.metadata["layers"] == 14
+    assert max(placement.x for placement in plan.placements) < layout_config.max_width_px
+    assert max(placement.y for placement in plan.placements) < layout_config.max_height_px

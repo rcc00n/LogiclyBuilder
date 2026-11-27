@@ -1,0 +1,21 @@
+name: Bug report
+description: Report a compiler, layout or Windows runner problem.
+body:
+  - type: textarea
+    attributes:
+      label: What happened?
+      description: Include the Boolean expression and expected result.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Environment
+      description: Python version, operating system and Logicly version if applicable.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Steps to reproduce
+      description: Remove private paths and local configuration values before sharing logs or screenshots.
+    validations:
+      required: true

@@ -91,6 +91,11 @@ def build_plan_from_expression(
         "gate_count": len(netlist.gates),
         "layers": max((placement.layer for placement in placements), default=0) + 1,
         "grid_size": effective_layout.grid_size,
+        "layout_row_spacing": effective_layout.row_spacing,
+        "layout_layer_spacing": effective_layout.layer_spacing,
+        "layout_max_width_px": effective_layout.max_width_px,
+        "layout_max_height_px": effective_layout.max_height_px,
+        "manual_input_labels": effective_layout.manual_input_labels,
     }
     return BuildPlan(
         expression=expression,

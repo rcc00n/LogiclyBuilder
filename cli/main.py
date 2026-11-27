@@ -5,6 +5,7 @@ import json
 import os
 import subprocess
 import sys
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 
@@ -13,6 +14,7 @@ from shared.layout import LayoutConfig
 from shared.parser import parse_expression
 from shared.serializer import save_build_plan
 from shared.synthesize import build_plan_from_expression
+from windows_runner.config_loader import load_config
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -49,6 +51,7 @@ def main() -> int:
 
     calibrate_parser = subparsers.add_parser("calibrate", help="Run Windows-side calibration")
     calibrate_parser.add_argument("--config", default="config/calibration.local.json")
+    calibrate_parser.add_argument("--mode", choices=["quick", "advanced"], default="quick")
 
     args = parser.parse_args()
     if args.command == "preview":
@@ -77,7 +80,7 @@ def main() -> int:
             placement_only=args.placement_only,
         )
     if args.command == "calibrate":
-        return run_windows_calibration(config_path=args.config)
+        return run_windows_calibration(config_path=args.config, mode=args.mode)
     return 1
 
 
@@ -124,7 +127,13 @@ def do_build(
     placement_only: bool,
 ) -> int:
     BUILD_DIR.mkdir(parents=True, exist_ok=True)
-    plan = build_plan_from_expression(expression, layout_config=LayoutConfig(grid_size=grid_size))
+    runner_config = load_config(PROJECT_ROOT / config_path)
+    layout_config = _layout_config_for_build(
+        grid_size=grid_size,
+        runner_config=runner_config,
+        placement_only=placement_only,
+    )
+    plan = build_plan_from_expression(expression, layout_config=layout_config)
     timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     plan_path = BUILD_DIR / f"build-plan-{timestamp}.json"
     save_build_plan(plan, plan_path)
@@ -142,10 +151,11 @@ def do_build(
     )
 
 
-def run_windows_calibration(*, config_path: str) -> int:
+def run_windows_calibration(*, config_path: str, mode: str) -> int:
     return invoke_windows_runner(
         mode="calibrate",
         config_path=PROJECT_ROOT / config_path,
+        calibration_mode=mode,
     )
 
 
@@ -155,12 +165,15 @@ def invoke_windows_runner(
     config_path: Path,
     plan_path: Path | None = None,
     output_path: str | None = None,
+    calibration_mode: str | None = None,
     dry_run: bool = False,
     resume: bool = False,
     placement_only: bool = False,
 ) -> int:
     if os.name == "nt":
         cmd = [sys.executable, "-m", "windows_runner.main", mode, "--config", str(config_path)]
+        if calibration_mode:
+            cmd.extend(["--mode", calibration_mode])
         if plan_path is not None:
             cmd.extend(["--plan", str(plan_path)])
         if output_path:
@@ -175,6 +188,7 @@ def invoke_windows_runner(
 
     plan_arg = ["-Plan", _to_windows_path(plan_path)] if plan_path else []
     output_arg = ["-Output", _to_windows_path(output_path)] if output_path else []
+    calibration_mode_arg = ["-CalibrationMode", calibration_mode] if calibration_mode else []
     dry_arg = ["-DryRun"] if dry_run else []
     resume_arg = ["-Resume"] if resume else []
     placement_only_arg = ["-PlacementOnly"] if placement_only else []
@@ -190,6 +204,7 @@ def invoke_windows_runner(
         mode,
         "-Config",
         config,
+        *calibration_mode_arg,
         *plan_arg,
         *output_arg,
         *dry_arg,
@@ -212,6 +227,33 @@ def _to_windows_path(value: str | Path | None) -> str:
         text=True,
     )
     return result.stdout.strip()
+
+
+def _layout_config_for_build(
+    *,
+    grid_size: int,
+    runner_config: dict,
+    placement_only: bool,
+) -> LayoutConfig:
+    layout = LayoutConfig(grid_size=grid_size)
+    layout = replace(layout, manual_input_labels=False)
+
+    bounds = runner_config.get("canvas_bounds")
+    origin = runner_config.get("build_origin")
+    if not _has_int_list(bounds, expected_length=4) or not _has_int_list(origin, expected_length=2):
+        return layout
+
+    left, top, width, height = (int(item) for item in bounds[:4])
+    origin_x, origin_y = (int(item) for item in origin[:2])
+    max_width_px = max((left + width) - origin_x - grid_size, grid_size * 8)
+    max_height_px = max((top + height) - origin_y - grid_size, grid_size * 8)
+    return replace(layout, max_width_px=max_width_px, max_height_px=max_height_px)
+
+
+def _has_int_list(value: object, *, expected_length: int) -> bool:
+    if not isinstance(value, list) or len(value) < expected_length:
+        return False
+    return all(isinstance(item, int) for item in value[:expected_length])
 
 
 if __name__ == "__main__":

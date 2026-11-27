@@ -1,6 +1,9 @@
 {
+  "calibrated": false,
+  "calibration_mode": "quick",
   "single_document_mode": true,
   "use_current_canvas": true,
+  "component_source_mode": "palette",
   "paste_in_place": true,
   "paste_spawn_mode": "canvas_center",
   "duplication_mode": "ctrl_drag",
@@ -10,44 +13,39 @@
   "grid_size": 24,
   "canvas_bounds": [0, 0, 1280, 720],
   "build_origin": [600, 180],
-  "part_bank": {
-    "AND": [200, 200],
-    "OR": [260, 200],
-    "NOT": [320, 200],
-    "XOR": [380, 200],
-    "INPUT": [440, 200],
-    "OUTPUT": [500, 200]
-  },
-  "pin_offsets": {
-    "AND": {
-      "in1": [-24, -12],
-      "in2": [-24, 12],
-      "out": [24, 0]
-    },
-    "OR": {
-      "in1": [-24, -12],
-      "in2": [-24, 12],
-      "out": [24, 0]
+  "selection_tool_offset": [-4, -33],
+  "palette_auto_scroll": false,
+  "palette_scroll_point": [120, 180],
+  "palette_scroll_to_top_steps": 8,
+  "palette_scroll_to_bottom_steps": 18,
+  "palette_points": {},
+  "component_samples": {},
+  "part_bank": {},
+  "pin_offsets": {},
+  "wire_grab_default_offset": [-3, 0],
+  "wire_grab_offsets": {
+    "INPUT": {
+      "out": [-3, 2]
     },
     "NOT": {
-      "in": [-20, 0],
-      "out": [20, 0]
-    },
-    "XOR": {
-      "in1": [-24, -12],
-      "in2": [-24, 12],
-      "out": [24, 0]
-    },
-    "INPUT": {
-      "out": [20, 0]
-    },
-    "OUTPUT": {
-      "in": [-20, 0]
+      "out": [-3, -10]
     }
   },
   "settle_seconds": 0.15,
   "launch_wait_seconds": 2.0,
   "open_file_wait_seconds": 1.5,
   "pyautogui_pause": 0.05,
-  "enable_component_labels": false
+  "placement_phase_pause": 0.35,
+  "wire_phase_start_pause": 0.6,
+  "initial_placement_count": 8,
+  "initial_placement_pause": 0.45,
+  "initial_palette_pause": 0.25,
+  "canvas_stabilize_clicks": 2,
+  "canvas_stabilize_pause": 0.12,
+  "wire_move_duration": 0.14,
+  "wire_segment_pause": 0.12,
+  "wire_start_pause": 0.1,
+  "wire_finish_pause": 0.18,
+  "enable_component_labels": false,
+  "manual_input_labels": false
 }

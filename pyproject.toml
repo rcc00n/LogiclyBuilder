@@ -11,6 +11,22 @@ requires-python = ">=3.10"
 authors = [{name = "OpenAI Codex"}]
 dependencies = []
 
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "build>=1.2"]
+windows = [
+  "pywinauto>=0.6.8; sys_platform == 'win32'",
+  "pyautogui>=0.9.54; sys_platform == 'win32'",
+  "Pillow>=10.0; sys_platform == 'win32'",
+  "pyperclip>=1.8; sys_platform == 'win32'",
+]
+
+[project.scripts]
+logicly-builder = "cli.main:main"
+
+[project.urls]
+Repository = "https://github.com/rcc00n/LogiclyBuilder"
+Issues = "https://github.com/rcc00n/LogiclyBuilder/issues"
+
 [tool.setuptools]
 include-package-data = true
 

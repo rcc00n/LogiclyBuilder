@@ -29,10 +29,11 @@ def main() -> int:
 
     calibrate_parser = subparsers.add_parser("calibrate", help="Capture calibration points")
     calibrate_parser.add_argument("--config", required=True)
+    calibrate_parser.add_argument("--mode", choices=["quick", "advanced"], default="quick")
 
     args = parser.parse_args()
     if args.command == "calibrate":
-        run_calibration(args.config)
+        run_calibration(args.config, mode=args.mode)
         return 0
     if args.command == "build":
         config = load_config(args.config)

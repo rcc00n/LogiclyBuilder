@@ -12,7 +12,8 @@ from shared.models import BuildPlan, ComponentPlacement, WireConnection
 
 from .clipboard_parts import copy_part, paste_part
 from .screenshot_debug import capture_screenshot
-from .wire_drawer import compute_pin_position, draw_wire
+from .validation import validate_build_requirements
+from .wire_drawer import compute_pin_position, draw_wire, wire_grab_offset_for_pin
 
 
 class LogiclyDriver:
@@ -40,7 +41,20 @@ class LogiclyDriver:
         self.copy_paste_settle_seconds = float(config.get("copy_paste_settle_seconds", max(self.settle_seconds, 0.3)))
         self.component_source_mode = str(config.get("component_source_mode", "palette"))
         self.dialog_dismiss_pause = float(config.get("dialog_dismiss_pause", max(self.settle_seconds, 0.25)))
-        self._palette_normalized = False
+        self.placement_phase_pause = float(config.get("placement_phase_pause", max(self.settle_seconds, 0.35)))
+        self.wire_phase_start_pause = float(config.get("wire_phase_start_pause", max(self.settle_seconds, 0.6)))
+        self.initial_placement_count = int(config.get("initial_placement_count", 8))
+        self.initial_placement_pause = float(config.get("initial_placement_pause", max(self.settle_seconds, 0.45)))
+        self.initial_palette_pause = float(config.get("initial_palette_pause", max(self.settle_seconds, 0.25)))
+        self.canvas_stabilize_clicks = int(config.get("canvas_stabilize_clicks", 2))
+        self.canvas_stabilize_pause = float(config.get("canvas_stabilize_pause", max(self.settle_seconds, 0.12)))
+        self.palette_auto_scroll = bool(config.get("palette_auto_scroll", False))
+        self.wire_move_duration = float(config.get("wire_move_duration", 0.14))
+        self.wire_segment_pause = float(config.get("wire_segment_pause", 0.12))
+        self.wire_start_pause = float(config.get("wire_start_pause", 0.1))
+        self.wire_finish_pause = float(config.get("wire_finish_pause", 0.18))
+        self._palette_position = "unknown"
+        self._placed_component_count = 0
 
     def _ensure_gui(self) -> None:
         if self.pyautogui is not None:
@@ -66,6 +80,7 @@ class LogiclyDriver:
 
     def build(self, plan: BuildPlan, *, target_path: str | None, state, placement_only: bool = False) -> None:
         self._ensure_gui()
+        validate_build_requirements(self.config, plan, placement_only=placement_only)
         self.prepare_documents(target_path=target_path)
         placement_by_id = {placement.component_id: placement for placement in plan.placements}
         for placement in plan.placements:
@@ -80,6 +95,7 @@ class LogiclyDriver:
             self.log("skip_wires", reason="placement_only")
             self.run_with_debug("save_target", lambda: self.save_target())
             return
+        self.run_with_debug("prepare_wire_phase", self.prepare_wire_phase)
         for wire in plan.wires:
             if wire.wire_id in state.drawn_wires:
                 self.log("skip_wire", wire_id=wire.wire_id)
@@ -224,12 +240,15 @@ class LogiclyDriver:
 
     def place_component(self, placement: ComponentPlacement) -> None:
         self.log("place_component", component_id=placement.component_id, component_type=placement.component_type)
-        source_center = tuple(self.config["part_bank"][placement.component_type])
         target_position = self.absolute_layout_point((placement.x, placement.y))
         if not self.dry_run:
-            if self.component_source_mode == "palette":
+            self.stabilize_canvas_view(phase="before", placement=placement)
+            if placement.component_type == "LABEL":
+                self.place_label_from_palette(placement, target_position)
+            elif self.component_source_mode == "palette":
                 self.place_component_from_palette(placement.component_type, target_position)
             else:
+                source_center = tuple(self.config["part_bank"][placement.component_type])
                 self.switch_document("parts_bank")
                 self.ensure_selection_mode()
                 self.select_source_component(source_center, placement.component_type)
@@ -245,6 +264,8 @@ class LogiclyDriver:
                 else:
                     self.copy_selection()
                     paste_part(self.pyautogui, target_position, settle_seconds=self.settle_seconds)
+            self.stabilize_canvas_view(phase="after", placement=placement)
+        self._placed_component_count += 1
         self.log("component_pasted", component_id=placement.component_id, target_position=target_position)
         if placement.component_type in {"INPUT", "OUTPUT"} and self.config.get("enable_component_labels"):
             self.rename_component(placement, absolute_position=target_position)
@@ -253,12 +274,24 @@ class LogiclyDriver:
         if self.dry_run:
             self.log("dry_rename_component", component_id=placement.component_id, label=placement.label)
             return
-        self.pyautogui.doubleClick(absolute_position[0], absolute_position[1])
+        target_position = self.text_edit_point(placement, absolute_position)
+        self.pyautogui.doubleClick(target_position[0], target_position[1])
         self.pyautogui.hotkey("ctrl", "a")
+        self.pyautogui.press("backspace")
         self.pyautogui.write(placement.label, interval=0.02)
         self.pyautogui.press("enter")
         self.pyautogui.sleep(self.settle_seconds)
-        self.log("rename_component", component_id=placement.component_id, label=placement.label)
+        self.log("rename_component", component_id=placement.component_id, label=placement.label, target_position=target_position)
+
+    def text_edit_point(
+        self,
+        placement: ComponentPlacement,
+        absolute_position: tuple[int, int],
+    ) -> tuple[int, int]:
+        grid = int(self.config.get("grid_size", 24))
+        if placement.component_type == "LABEL":
+            return (absolute_position[0] + int(grid * 0.8), absolute_position[1])
+        return absolute_position
 
     def connect_wire(self, wire: WireConnection, placements: dict[str, ComponentPlacement]) -> None:
         source = placements[wire.source_component]
@@ -269,12 +302,54 @@ class LogiclyDriver:
         start = compute_pin_position(self.absolute_layout_point((source.x, source.y)), source_offset, grid_size)
         end = compute_pin_position(self.absolute_layout_point((target.x, target.y)), target_offset, grid_size)
         route_points = [self.absolute_layout_point(tuple(point)) for point in wire.route_points]
-        self.log("connect_wire", wire_id=wire.wire_id, start=start, end=end)
+        grab_offset = wire_grab_offset_for_pin(self.config, source.component_type, wire.source_pin)
+        self.log("connect_wire", wire_id=wire.wire_id, start=start, end=end, grab_offset=grab_offset)
         if self.dry_run:
             return
         self.deselect_active_component()
-        draw_wire(self.pyautogui, start, end, route_points)
+        draw_wire(
+            self.pyautogui,
+            start,
+            end,
+            route_points,
+            grab_offset=grab_offset,
+            move_duration=self.wire_move_duration,
+            segment_pause=self.wire_segment_pause,
+            start_pause=self.wire_start_pause,
+            finish_pause=self.wire_finish_pause,
+        )
         self.pyautogui.sleep(self.settle_seconds)
+
+    def prepare_wire_phase(self) -> None:
+        self.log("prepare_wire_phase")
+        if self.dry_run:
+            return
+        self.pyautogui.sleep(self.placement_phase_pause)
+        self.click_selection_tool()
+        self.deselect_active_component()
+        self.pyautogui.sleep(self.wire_phase_start_pause)
+
+    def stabilize_canvas_view(self, *, phase: str, placement: ComponentPlacement) -> None:
+        if self.pyautogui is None:
+            return
+        focus_point = self.blank_canvas_point()
+        early_phase = self._placed_component_count < self.initial_placement_count
+        if early_phase and phase == "before":
+            self.pyautogui.sleep(self.initial_palette_pause)
+        click_count = self.canvas_stabilize_clicks if early_phase else 1
+        for _ in range(max(click_count, 0)):
+            self.pyautogui.click(focus_point[0], focus_point[1])
+            self.pyautogui.sleep(self.canvas_stabilize_pause)
+        if early_phase and phase == "after":
+            self.pyautogui.sleep(self.initial_placement_pause)
+        self.log(
+            "stabilize_canvas_view",
+            phase=phase,
+            component_id=placement.component_id,
+            point=focus_point,
+            early_phase=early_phase,
+            clicks=click_count,
+        )
 
     def save_target(self) -> None:
         if self.dry_run:
@@ -310,7 +385,7 @@ class LogiclyDriver:
         self.pyautogui.sleep(self.settle_seconds)
 
     def place_component_from_palette(self, component_type: str, target_position: tuple[int, int]) -> None:
-        self.normalize_palette_view()
+        self.ensure_palette_view(component_type)
         source = self.palette_component_point(component_type)
         self.pyautogui.moveTo(source[0], source[1], duration=0.05)
         self.pyautogui.dragTo(target_position[0], target_position[1], duration=0.2, button="left")
@@ -318,19 +393,39 @@ class LogiclyDriver:
         self.dismiss_properties_dialog()
         self.log("place_component_from_palette", component_type=component_type, source=source, target_position=target_position)
 
-    def normalize_palette_view(self) -> None:
-        if self._palette_normalized:
+    def place_label_from_palette(self, placement: ComponentPlacement, target_position: tuple[int, int]) -> None:
+        self.ensure_palette_view("LABEL")
+        source = self.palette_component_point("LABEL")
+        self.pyautogui.moveTo(source[0], source[1], duration=0.05)
+        self.pyautogui.dragTo(target_position[0], target_position[1], duration=0.2, button="left")
+        self.pyautogui.sleep(self.settle_seconds)
+        self.rename_component(placement, absolute_position=target_position)
+        self.pyautogui.sleep(self.placement_phase_pause)
+        self.log("place_label_from_palette", label=placement.label, source=source, target_position=target_position)
+
+    def ensure_palette_view(self, component_type: str) -> None:
+        if not self.palette_auto_scroll:
+            return
+        desired_position = "bottom" if component_type == "LABEL" else "top"
+        if self._palette_position == desired_position:
             return
         point = self.palette_scroll_point()
         self.pyautogui.moveTo(point[0], point[1], duration=0.05)
-        for _ in range(8):
+        for _ in range(int(self.config.get("palette_scroll_to_top_steps", 8))):
             self.pyautogui.scroll(800)
             self.pyautogui.sleep(0.03)
+        if desired_position == "bottom":
+            for _ in range(int(self.config.get("palette_scroll_to_bottom_steps", 18))):
+                self.pyautogui.scroll(-800)
+                self.pyautogui.sleep(0.03)
         self.pyautogui.sleep(self.settle_seconds)
-        self._palette_normalized = True
-        self.log("normalize_palette_view", point=point)
+        self._palette_position = desired_position
+        self.log("normalize_palette_view", point=point, palette_position=desired_position)
 
     def palette_scroll_point(self) -> tuple[int, int]:
+        configured = self.config.get("palette_scroll_point")
+        if configured and len(configured) >= 2:
+            return (int(configured[0]), int(configured[1]))
         bounds = self.config.get("canvas_bounds")
         if not bounds or len(bounds) < 2:
             raise KeyError("Missing canvas_bounds in calibration config")
@@ -351,6 +446,9 @@ class LogiclyDriver:
             "OR": (-220, 645),
             "XOR": (-220, 731),
         }
+        if component_type == "LABEL":
+            y_offset = min(int(bounds[3]) - 110, 780) if len(bounds) >= 4 else 780
+            return (int(bounds[0]) - 220, int(bounds[1]) + y_offset)
         if component_type not in default_offsets:
             raise KeyError(f"No palette point configured for component type '{component_type}'")
         dx, dy = default_offsets[component_type]
@@ -430,16 +528,14 @@ class LogiclyDriver:
         self.log("deselect_active_component", point=focus_point)
 
     def blank_canvas_point(self) -> tuple[int, int]:
+        bounds = self.config.get("canvas_bounds")
+        if bounds and len(bounds) >= 4:
+            grid = int(self.config["grid_size"])
+            return (int(bounds[0]) + int(bounds[2]) - grid * 3, int(bounds[1]) + grid * 3)
         origin = self.config.get("build_origin")
         if origin and len(origin) >= 2:
-            configured = self.config.get("interaction_blank_offset")
-            if configured and len(configured) >= 2:
-                dx, dy = int(configured[0]), int(configured[1])
-            else:
-                grid = int(self.config["grid_size"])
-                dx, dy = grid * 2, grid * 14
-            return (int(origin[0]) + dx, int(origin[1]) + dy)
-        bounds = self.config.get("canvas_bounds")
+            grid = int(self.config["grid_size"])
+            return (int(origin[0]) + grid * 2, int(origin[1]) + grid * 4)
         if not bounds or len(bounds) < 2:
             raise KeyError("Cannot determine blank canvas point")
         return (int(bounds[0]) + 100, int(bounds[1]) + 100)
