@@ -4,7 +4,7 @@
 <rect width="1200" height="320" rx="16" fill="#101e2b"/><rect x="680" width="520" height="320" fill="url(#grid)"/>
 <rect x="48" y="44" width="46" height="5" fill="#78e2b8"/><text x="48" y="112" fill="#f0f5fa" font-family="Arial,sans-serif" font-size="54" font-weight="700">Logicly Builder</text>
 <text x="50" y="160" fill="#b8c9d8" font-family="Arial,sans-serif" font-size="23">Boolean expressions to verified gate plans.</text>
-<text x="50" y="222" fill="#78e2b8" font-family="Consolas,monospace" font-size="21">OUT = ((A &amp; B) | !C) ^ D</text>
+<text x="50" y="222" fill="#78e2b8" font-family="Consolas,monospace" font-size="21">OUT = (A &amp; B) ^ C</text>
 <text x="50" y="272" fill="#849bab" font-family="Arial,sans-serif" font-size="14" letter-spacing="2">PARSE  /  SYNTHESIZE  /  VERIFY  /  BUILD</text>
 <g fill="none" stroke="#78e2b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M756 96H812V120H852M756 160H812V144H852M924 132H980V184H1008M756 242H970V208H1008M1080 196H1140"/></g>
 <g fill="#192d3d" stroke="#8ea9b9" stroke-width="2"><rect x="852" y="100" width="72" height="64" rx="12"/><rect x="1008" y="164" width="72" height="64" rx="12"/></g>
